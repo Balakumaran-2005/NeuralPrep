@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Officer Dashboard — NeuralPrep</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231e3a8a'/><text y='68' x='50' text-anchor='middle' font-size='55' fill='%23fbbf24'>⚡</text></svg>" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garant:ital,wght@0,600;0,700&family=Outfit:wght@300;400;500;600&family=DM+Mono&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --ink: #080c16;
+            --navy: #1e3a8a;
+            --cobalt: #2563eb;
+            --gold: #d97706;
+            --amber: #fbbf24;
+            --purple: #7c3aed;
+            --chalk: #eef2ff;
+            --mist: #93a8c4;
+            --fog: #4a5a72;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.07);
+            --ib: rgba(10, 16, 36, 0.65);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--ink);
+            color: var(--chalk);
+            min-height: 100vh;
+            cursor: none;
+        }
+
+        .cur-d {
+            width: 5px;
+            height: 5px;
+            background: var(--amber);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+        }
+
+        .cur-r {
+            width: 28px;
+            height: 28px;
+            border: 1.5px solid rgba(251, 191, 36, 0.4);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: all 0.1s;
+        }
+
+        canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .grain {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.018;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 180px;
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 48px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(8, 12, 22, 0.88);
+            backdrop-filter: blur(20px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-family: 'Cormorant Garant', serif;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .brand b {
+            color: var(--amber);
+        }
+
+        .brand-ico {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #1d4ed8, #1e3a8a);
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
+
+        .nav-badge {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.68rem;
+            color: #c4b5fd;
+            background: rgba(124, 58, 237, 0.1);
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .college-pill {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(124, 58, 237, 0.08);
+            border: 1px solid rgba(124, 58, 237, 0.18);
+            border-radius: 999px;
+            padding: 5px 14px 5px 5px;
+        }
+
+        .ua {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7c3aed, #5b21b6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+        }
+
+        .un {
+            font-size: 0.82rem;
+            color: var(--mist);
+        }
+
+        .btn-out {
+            padding: 7px 14px;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            border-radius: 7px;
+            background: rgba(239, 68, 68, 0.06);
+            color: #fca5a5;
+            font-size: 0.8rem;
+            cursor: none;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.2s;
+        }
+
+        .btn-out:hover {
+            background: rgba(239, 68, 68, 0.14);
+        }
+
+        main {
+            position: relative;
+            z-index: 10;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 44px 24px;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        /* LEFT COLUMN */
+        .left-col {
+            opacity: 0;
+            animation: rz 0.7s 0.1s cubic-bezier(0.2, 1, 0.3, 1) forwards;
+        }
+
+        .col-title {
+            font-family: 'Cormorant Garant', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .col-title em {
+            font-style: italic;
+            color: var(--amber);
+        }
+
+        .col-sub {
+            font-size: 0.82rem;
+            color: var(--mist);
+            margin-bottom: 24px;
+        }
+
+        .create-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 28px;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(16px);
+        }
+
+        .create-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(124, 58, 237, 0.6), transparent);
+        }
+
+        .cc-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .cc-head-ico {
+            width: 38px;
+            height: 38px;
+            background: rgba(124, 58, 237, 0.12);
+            border: 1px solid rgba(124, 58, 237, 0.22);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .cc-head h3 {
+            font-family: 'Cormorant Garant', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--fog);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 7px;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: 9px;
+            background: var(--ib);
+            border: 1px solid var(--border);
+            color: var(--chalk);
+            font-size: 0.88rem;
+            font-family: 'Outfit', sans-serif;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            caret-color: var(--amber);
+        }
+
+        .field input:focus {
+            border-color: rgba(124, 58, 237, 0.5);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+
+        .field input::placeholder {
+            color: var(--fog);
+        }
+
+        .btn-create {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #7c3aed, #5b21b6);
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: none;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.22s;
+            box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.4), 0 5px 20px rgba(124, 58, 237, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-create:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.7), 0 8px 28px rgba(124, 58, 237, 0.35);
+        }
+
+        .btn-create:disabled {
+            opacity: 0.5;
+            transform: none;
+        }
+
+        .spin {
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: sp 0.7s linear infinite;
+            display: none;
+        }
+
+        .spin.on {
+            display: block;
+        }
+
+        @keyframes sp {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .toast {
+            background: rgba(5, 150, 105, 0.08);
+            border: 1px solid rgba(5, 150, 105, 0.25);
+            color: #6ee7b7;
+            padding: 9px 13px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .toast.on {
+            display: block;
+            animation: rz 0.3s ease;
+        }
+
+        /* STATS ROW */
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .stat {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 20px;
+        }
+
+        .stat-n {
+            font-family: 'Cormorant Garant', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--amber);
+        }
+
+        .stat-l {
+            font-size: 0.78rem;
+            color: var(--fog);
+            margin-top: 2px;
+        }
+
+        /* RIGHT COLUMN */
+        .right-col {
+            opacity: 0;
+            animation: rz 0.7s 0.18s cubic-bezier(0.2, 1, 0.3, 1) forwards;
+        }
+
+        .rc-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .rc-head h2 {
+            font-family: 'Cormorant Garant', serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .btn-ref {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--glass);
+            color: var(--mist);
+            font-size: 0.82rem;
+            cursor: none;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.2s;
+            backdrop-filter: blur(8px);
+        }
+
+        .btn-ref:hover {
+            border-color: rgba(124, 58, 237, 0.35);
+            color: var(--chalk);
+        }
+
+        .ev-item {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px 22px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            transition: all 0.22s;
+            cursor: none;
+            opacity: 0;
+            animation: rz 0.6s cubic-bezier(0.2, 1, 0.3, 1) forwards;
+            backdrop-filter: blur(10px);
+        }
+
+        .ev-item:hover {
+            border-color: rgba(124, 58, 237, 0.28);
+            transform: translateX(4px);
+            background: rgba(124, 58, 237, 0.05);
+        }
+
+        .ev-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .ev-ico {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: rgba(37, 99, 235, 0.1);
+            border: 1px solid rgba(37, 99, 235, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .ev-co {
+            font-family: 'Cormorant Garant', serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .ev-rl {
+            font-size: 0.8rem;
+            color: var(--mist);
+            margin-top: 3px;
+        }
+
+        .ev-id {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--fog);
+            margin-top: 5px;
+        }
+
+        .btn-view {
+            padding: 9px 16px;
+            border: 1px solid rgba(124, 58, 237, 0.28);
+            border-radius: 8px;
+            background: rgba(124, 58, 237, 0.1);
+            color: #c4b5fd;
+            font-size: 0.8rem;
+            cursor: none;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-view:hover {
+            background: rgba(124, 58, 237, 0.22);
+            border-color: rgba(124, 58, 237, 0.5);
+        }
+
+        .empty {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--fog);
+        }
+
+        .empty .ei {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            opacity: 0.35;
+        }
+
+        @keyframes rz {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="cur-d" id="cd"></div>
+    <div class="cur-r" id="cr"></div>
+    <canvas id="cv"></canvas>
+    <div class="grain"></div>
+
+    <nav>
+        <div class="brand">
+            <div class="brand-ico">⚡</div>Neural<b>Prep</b>
+        </div>
+        <div class="nav-badge">🏛 Placement Officer Console</div>
+        <div class="nav-right">
+            <div class="college-pill">
+                <div class="ua">🏛</div><span class="un" id="cname">Officer</span>
+            </div>
+            <button class="btn-out" onclick="logout()">Sign out</button>
+        </div>
+    </nav>
+
+    <main>
+        <div class="left-col">
+            <h2 class="col-title">Officer<br><em>Dashboard</em></h2>
+            <p class="col-sub">Create events and track student readiness</p>
+
+            <div class="create-card">
+                <div class="cc-head">
+                    <div class="cc-head-ico">➕</div>
+                    <h3>New Interview Event</h3>
+                </div>
+                <div class="field"><label>Company Name</label><input id="company"
+                        placeholder="e.g. Google, TCS, Wipro" /></div>
+                <div class="field"><label>Role / Position</label><input id="role"
+                        placeholder="e.g. Software Engineer" /></div>
+                <button class="btn-create" id="cb" onclick="create()"><span class="spin" id="sp"></span><span
+                        id="cbt">Create Event ✦</span></button>
+                <div class="toast" id="toast">✓ Event created successfully!</div>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-n" id="evCount">—</div>
+                    <div class="stat-l">Total Events</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-n">AI</div>
+                    <div class="stat-l">Powered Analysis</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-col">
+            <div class="rc-head">
+                <h2>Interview Events</h2>
+                <button class="btn-ref" onclick="loadEvents()">🔄 Refresh</button>
+            </div>
+            <div id="evList">
+                <div class="empty">
+                    <div class="ei">📋</div>
+                    <p>Click Refresh to load events</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API = "http://localhost:8000";
+        const cid = localStorage.getItem('college_id'), cname = localStorage.getItem('college_name') || 'Officer';
+        if (!cid) location.href = 'login.html';
+        document.getElementById('cname').textContent = cname;
+        const cd = document.getElementById('cd'), cr = document.getElementById('cr');
+        let mx = 0, my = 0, rx = 0, ry = 0;
+        document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cd.style.left = mx + 'px'; cd.style.top = my + 'px'; });
+        (function t() { rx += (mx - rx) * 0.11; ry += (my - ry) * 0.11; cr.style.left = rx + 'px'; cr.style.top = ry + 'px'; requestAnimationFrame(t); })();
+        const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+        let W, H; function rsz() { W = cv.width = innerWidth; H = cv.height = innerHeight; } rsz(); window.addEventListener('resize', rsz);
+        const pts = []; for (let i = 0; i < 55; i++)pts.push({ x: Math.random() * 1920, y: Math.random() * 1080, vx: (Math.random() - .5) * .38, vy: (Math.random() - .5) * .38 });
+        (function draw() { ctx.clearRect(0, 0, W, H); pts.forEach((p, i) => { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1; pts.forEach((q, j) => { if (j <= i) return; const d = Math.hypot(p.x - q.x, p.y - q.y); if (d < 125) { ctx.strokeStyle = `rgba(124,58,237,${(1 - d / 125) * .1})`; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); } }); ctx.globalAlpha = 0.14; ctx.fillStyle = '#7c3aed'; ctx.beginPath(); ctx.arc(p.x, p.y, 1, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }); requestAnimationFrame(draw); })();
+
+        const ICONS = ['💼', '🚀', '🏢', '⚡', '🌟', '💡', '🔮', '🎖️'];
+        async function create() {
+            const co = document.getElementById('company').value.trim(), ro = document.getElementById('role').value.trim();
+            if (!co || !ro) { alert('Please fill all fields.'); return; }
+            const btn = document.getElementById('cb'), sp = document.getElementById('sp'), bt = document.getElementById('cbt');
+            btn.disabled = true; sp.classList.add('on'); bt.textContent = 'Creating...';
+            try {
+                await fetch(`${API}/create_event`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ college_id: parseInt(cid), company: co, role: ro, created_by: parseInt(cid) }) });
+                document.getElementById('company').value = ''; document.getElementById('role').value = '';
+                const t = document.getElementById('toast'); t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 3000);
+                loadEvents();
+            } catch (e) { alert('Error: ' + e.message); }
+            finally { btn.disabled = false; sp.classList.remove('on'); bt.textContent = 'Create Event ✦'; }
+        }
+        async function loadEvents() {
+            try {
+                const res = await fetch(`${API}/events/${cid}`), d = await res.json(), el = document.getElementById('evList');
+                document.getElementById('evCount').textContent = d.events ? d.events.length : '0';
+                if (!d.events || !d.events.length) { el.innerHTML = '<div class="empty"><div class="ei">📭</div><p>No events yet. Create your first one.</p></div>'; return; }
+                el.innerHTML = d.events.map((e, i) => `
+      <div class="ev-item" style="animation-delay:${i * 0.07}s">
+        <div class="ev-left">
+          <div class="ev-ico">${ICONS[i % ICONS.length]}</div>
+          <div>
+            <div class="ev-co">${e.company}</div>
+            <div class="ev-rl">📌 ${e.role}</div>
+            <div class="ev-id">#EVT-${String(e.event_id).padStart(4, '0')}</div>
+          </div>
+        </div>
+        <button class="btn-view" onclick="view(${e.event_id})">📊 Readiness Report</button>
+      </div>`).join('');
+            } catch (e) { document.getElementById('evList').innerHTML = '<div class="empty" style="color:#fca5a5"><div class="ei">⚠️</div><p>Connection error</p></div>'; }
+        }
+        function view(id) { localStorage.setItem('event_id', id); location.href = 'readiness.html'; }
+        function logout() { localStorage.clear(); location.href = 'index.html'; }
+        loadEvents();
+    </script>
+</body>
+
+</html>

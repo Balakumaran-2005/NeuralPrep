@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Register — NeuralPrep</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231e3a8a'/><text y='68' x='50' text-anchor='middle' font-size='55' fill='%23fbbf24'>⚡</text></svg>" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garant:ital,wght@0,600;0,700&family=Outfit:wght@300;400;500;600&family=DM+Mono&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --ink: #080c16;
+            --navy: #1e3a8a;
+            --cobalt: #2563eb;
+            --gold: #d97706;
+            --amber: #fbbf24;
+            --green: #059669;
+            --chalk: #eef2ff;
+            --mist: #93a8c4;
+            --fog: #4a5a72;
+            --glass: rgba(255, 255, 255, 0.035);
+            --border: rgba(255, 255, 255, 0.08);
+            --ib: rgba(10, 16, 36, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: auto;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--ink);
+            color: var(--chalk);
+            cursor: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .cur-d {
+            width: 5px;
+            height: 5px;
+            background: var(--amber);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+        }
+
+        .cur-r {
+            width: 28px;
+            height: 28px;
+            border: 1.5px solid rgba(251, 191, 36, 0.4);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: all 0.1s;
+        }
+
+        canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .grain {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.02;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 180px;
+        }
+
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .b1 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.1), transparent);
+            top: -150px;
+            right: -100px;
+            animation: bl 16s ease-in-out infinite alternate;
+        }
+
+        .b2 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(5, 150, 105, 0.07), transparent);
+            bottom: -80px;
+            left: -80px;
+            animation: bl 20s 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes bl {
+            from {
+                transform: translate(0, 0);
+            }
+
+            to {
+                transform: translate(50px, 35px);
+            }
+        }
+
+        .wrap {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 460px;
+            opacity: 0;
+            animation: rz 0.8s 0.1s cubic-bezier(0.2, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes rz {
+            from {
+                opacity: 0;
+                transform: translateY(26px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            color: var(--fog);
+            cursor: none;
+            margin-bottom: 18px;
+            transition: color 0.2s;
+            font-family: 'DM Mono', monospace;
+            letter-spacing: 0.05em;
+        }
+
+        .back:hover {
+            color: var(--mist);
+        }
+
+        .card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            backdrop-filter: blur(28px);
+            padding: 38px 34px;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.025), 0 40px 80px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent 10%, rgba(5, 150, 105, 0.6) 50%, transparent 90%);
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .bico {
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, #1d4ed8, #1e3a8a);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            box-shadow: 0 0 14px rgba(37, 99, 235, 0.35);
+        }
+
+        .bname {
+            font-family: 'Cormorant Garant', serif;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .bname b {
+            color: var(--amber);
+        }
+
+        .btag {
+            margin-left: auto;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.65rem;
+            color: #6ee7b7;
+            background: rgba(5, 150, 105, 0.12);
+            border: 1px solid rgba(5, 150, 105, 0.25);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        h1 {
+            font-family: 'Cormorant Garant', serif;
+            font-size: 1.7rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 0.82rem;
+            color: var(--mist);
+            margin-bottom: 22px;
+        }
+
+        /* ROLE TABS */
+        .tabs {
+            display: flex;
+            background: rgba(10, 16, 36, 0.5);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 3px;
+            gap: 3px;
+            margin-bottom: 22px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 9px;
+            border: none;
+            border-radius: 7px;
+            font-size: 0.83rem;
+            font-weight: 500;
+            cursor: none;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.22s;
+            background: transparent;
+            color: var(--fog);
+        }
+
+        .tab.on {
+            background: linear-gradient(135deg, #059669, #065f46);
+            color: white;
+            box-shadow: 0 2px 12px rgba(5, 150, 105, 0.3);
+        }
+
+        /* FORM SECTIONS */
+        .section {
+            display: none;
+            animation: rz 0.35s ease both;
+        }
+
+        .section.on {
+            display: block;
+        }
+
+        .row2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .field {
+            margin-bottom: 14px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--fog);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: 9px;
+            background: var(--ib);
+            border: 1px solid var(--border);
+            color: var(--chalk);
+            font-size: 0.88rem;
+            font-family: 'Outfit', sans-serif;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            caret-color: var(--amber);
+        }
+
+        .field input:focus {
+            border-color: rgba(5, 150, 105, 0.55);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+        }
+
+        .field input::placeholder {
+            color: var(--fog);
+        }
+
+        .note {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            background: rgba(37, 99, 235, 0.06);
+            border: 1px solid rgba(37, 99, 235, 0.15);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.78rem;
+            color: var(--mist);
+            margin-bottom: 14px;
+            line-height: 1.45;
+        }
+
+        .note-ico {
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .btn-reg {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #059669, #065f46);
+            color: white;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: none;
+            font-family: 'Outfit', sans-serif;
+            margin-top: 6px;
+            transition: all 0.22s;
+            box-shadow: 0 0 0 1px rgba(5, 150, 105, 0.4), 0 6px 22px rgba(5, 150, 105, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-reg:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0 0 1px rgba(5, 150, 105, 0.7), 0 10px 30px rgba(5, 150, 105, 0.35);
+        }
+
+        .btn-reg:disabled {
+            opacity: 0.5;
+            transform: none;
+        }
+
+        .spin {
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: sp 0.7s linear infinite;
+            display: none;
+        }
+
+        .spin.on {
+            display: block;
+        }
+
+        @keyframes sp {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .err {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #fca5a5;
+            padding: 9px 13px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .err.on {
+            display: block;
+        }
+
+        .suc {
+            background: rgba(5, 150, 105, 0.08);
+            border: 1px solid rgba(5, 150, 105, 0.25);
+            color: #6ee7b7;
+            padding: 9px 13px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .suc.on {
+            display: block;
+        }
+
+        .foot {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 0.8rem;
+            color: var(--fog);
+        }
+
+        .foot a {
+            color: #60a5fa;
+            cursor: none;
+            text-decoration: none;
+        }
+
+        .foot a:hover {
+            color: var(--amber);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="cur-d" id="cd"></div>
+    <div class="cur-r" id="cr"></div>
+    <canvas id="cv"></canvas>
+    <div class="grain"></div>
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+
+    <div class="wrap">
+        <div class="back" onclick="location.href='index.html'">← Back to home</div>
+        <div class="card">
+            <div class="brand-row">
+                <div class="bico">⚡</div>
+                <div class="bname">Neural<b>Prep</b></div>
+                <div class="btag">REGISTER</div>
+            </div>
+            <h1>Create account</h1>
+            <p class="subtitle">Join NeuralPrep as a student or placement officer</p>
+
+            <div class="tabs">
+                <button class="tab" id="tSt" onclick="setRole('student')">🎓 Student</button>
+                <button class="tab on" id="tOf" onclick="setRole('college')">🏛 Placement Officer</button>
+            </div>
+
+            <div class="err" id="err"></div>
+            <div class="suc" id="suc"></div>
+
+            <!-- OFFICER FORM (shown first so officer registers before students) -->
+            <div class="section on" id="sOf">
+                <div class="note"><span class="note-ico">💡</span>Officers must register first. Students need the exact
+                    college name to sign up.</div>
+                <div class="field"><label>College / Institution Name</label><input id="oCol"
+                        placeholder="e.g. BITS Pilani" /></div>
+                <div class="row2">
+                    <div class="field"><label>Officer Name</label><input id="oNm" placeholder="Full name" /></div>
+                    <div class="field"><label>Email</label><input id="oEm" type="email"
+                            placeholder="officer@college.edu" /></div>
+                </div>
+                <div class="field"><label>Password</label><input id="oPw" type="password" placeholder="••••••••" />
+                </div>
+            </div>
+
+            <!-- STUDENT FORM -->
+            <div class="section" id="sSt">
+                <div class="note"><span class="note-ico">📋</span>Your college name must exactly match the one
+                    registered by your placement officer.</div>
+                <div class="row2">
+                    <div class="field"><label>Full Name</label><input id="sNm" placeholder="Your name" /></div>
+                    <div class="field"><label>Email</label><input id="sEm" type="email" placeholder="you@college.edu" />
+                    </div>
+                </div>
+                <div class="field"><label>College Name (exact)</label><input id="sCol"
+                        placeholder="Must match officer registration" /></div>
+                <div class="field"><label>Password</label><input id="sPw" type="password" placeholder="••••••••" />
+                </div>
+            </div>
+
+            <button class="btn-reg" id="regBtn" onclick="register()">
+                <span class="spin" id="sp"></span>
+                <span id="btnTxt">Create Account ✦</span>
+            </button>
+            <div class="foot">Already registered? <a href="login.html">Sign in</a></div>
+        </div>
+    </div>
+
+    <script>
+        const API = "http://localhost:8000";
+        let role = "college";
+        const cd = document.getElementById('cd'), cr = document.getElementById('cr');
+        let mx = 0, my = 0, rx = 0, ry = 0;
+        document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cd.style.left = mx + 'px'; cd.style.top = my + 'px'; });
+        (function t() { rx += (mx - rx) * 0.11; ry += (my - ry) * 0.11; cr.style.left = rx + 'px'; cr.style.top = ry + 'px'; requestAnimationFrame(t); })();
+        const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+        let W, H; function rsz() { W = cv.width = innerWidth; H = cv.height = innerHeight; } rsz(); window.addEventListener('resize', rsz);
+        const pts = []; for (let i = 0; i < 45; i++)pts.push({ x: Math.random() * 1920, y: Math.random() * 1080, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35 });
+        (function draw() { ctx.clearRect(0, 0, W, H); for (let i = 0; i < pts.length; i++) { const p = pts[i]; p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1; for (let j = i + 1; j < pts.length; j++) { const q = pts[j], d = Math.hypot(p.x - q.x, p.y - q.y); if (d < 110) { ctx.strokeStyle = `rgba(5,150,105,${(1 - d / 110) * .09})`; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); } } ctx.globalAlpha = 0.14; ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(p.x, p.y, 1, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; } requestAnimationFrame(draw); })();
+
+        function setRole(r) {
+            role = r;
+            document.getElementById('tSt').className = 'tab' + (r === 'student' ? ' on' : '');
+            document.getElementById('tOf').className = 'tab' + (r === 'college' ? ' on' : '');
+            document.getElementById('sSt').className = 'section' + (r === 'student' ? ' on' : '');
+            document.getElementById('sOf').className = 'section' + (r === 'college' ? ' on' : '');
+        }
+        function showErr(m) { const e = document.getElementById('err'); e.textContent = m; e.className = 'err on'; setTimeout(() => e.className = 'err', 4000); }
+        function showSuc(m) { const e = document.getElementById('suc'); e.textContent = m; e.className = 'suc on'; }
+        async function register() {
+            const btn = document.getElementById('regBtn'), sp = document.getElementById('sp'), bt = document.getElementById('btnTxt');
+            btn.disabled = true; sp.classList.add('on'); bt.textContent = 'Registering...';
+            try {
+                let url, body;
+                if (role === 'college') {
+                    const college_name = document.getElementById('oCol').value.trim(), officer_name = document.getElementById('oNm').value.trim(), email = document.getElementById('oEm').value.trim(), password = document.getElementById('oPw').value;
+                    if (!college_name || !officer_name || !email || !password) { showErr('Fill in all fields.'); return; }
+                    url = '/college/register'; body = { college_name, officer_name, email, password };
+                } else {
+                    const name = document.getElementById('sNm').value.trim(), email = document.getElementById('sEm').value.trim(), college_name = document.getElementById('sCol').value.trim(), password = document.getElementById('sPw').value;
+                    if (!name || !email || !college_name || !password) { showErr('Fill in all fields.'); return; }
+                    url = '/student/register'; body = { name, email, college_name, password };
+                }
+                const res = await fetch(API + url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+                const d = await res.json();
+                if (d.error) showErr(d.error);
+                else { showSuc('✓ Registered! Redirecting to sign in...'); setTimeout(() => location.href = 'login.html', 1600); }
+            } catch (e) { showErr('Connection error — is the server running?'); }
+            finally { btn.disabled = false; sp.classList.remove('on'); bt.textContent = 'Create Account ✦'; }
+        }
+    </script>
+</body>
+
+</html>

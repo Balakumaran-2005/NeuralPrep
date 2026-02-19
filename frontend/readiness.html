@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Readiness Report — NeuralPrep</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231e3a8a'/><text y='68' x='50' text-anchor='middle' font-size='55' fill='%23fbbf24'>⚡</text></svg>" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garant:ital,wght@0,600;0,700&family=Outfit:wght@300;400;500;600&family=DM+Mono&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --ink: #080c16;
+            --navy: #1e3a8a;
+            --cobalt: #2563eb;
+            --gold: #d97706;
+            --amber: #fbbf24;
+            --chalk: #eef2ff;
+            --mist: #93a8c4;
+            --fog: #4a5a72;
+            --green: #059669;
+            --yellow: #d97706;
+            --red: #dc2626;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.07);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--ink);
+            color: var(--chalk);
+            min-height: 100vh;
+            cursor: none;
+        }
+
+        .cur-d {
+            width: 5px;
+            height: 5px;
+            background: var(--amber);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+        }
+
+        .cur-r {
+            width: 28px;
+            height: 28px;
+            border: 1.5px solid rgba(251, 191, 36, 0.4);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: all 0.1s;
+        }
+
+        canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .grain {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.018;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 180px;
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 48px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(8, 12, 22, 0.88);
+            backdrop-filter: blur(20px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-family: 'Cormorant Garant', serif;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .brand b {
+            color: var(--amber);
+        }
+
+        .brand-ico {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #1d4ed8, #1e3a8a);
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
+
+        .btn-back {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--glass);
+            color: var(--mist);
+            font-size: 0.82rem;
+            cursor: none;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.2s;
+        }
+
+        .btn-back:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            color: var(--chalk);
+        }
+
+        main {
+            position: relative;
+            z-index: 10;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 44px 24px;
+        }
+
+        .ph {
+            margin-bottom: 36px;
+            opacity: 0;
+            animation: rz 0.7s 0.1s cubic-bezier(0.2, 1, 0.3, 1) forwards;
+        }
+
+        .ph h1 {
+            font-family: 'Cormorant Garant', serif;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .ph h1 em {
+            font-style: italic;
+            color: var(--amber);
+        }
+
+        .ph p {
+            font-size: 0.85rem;
+            color: var(--mist);
+            margin-top: 6px;
+        }
+
+        /* LOADING */
+        .loading {
+            text-align: center;
+            padding: 80px 20px;
+            opacity: 0;
+            animation: rz 0.5s 0.2s ease forwards;
+        }
+
+        .loading-ring {
+            width: 56px;
+            height: 56px;
+            border: 3px solid var(--border);
+            border-top-color: var(--cobalt);
+            border-radius: 50%;
+            animation: sp 0.9s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes sp {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .loading p {
+            color: var(--fog);
+            font-size: 0.88rem;
+        }
+
+        /* STUDENT CARD */
+        .sc {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            backdrop-filter: blur(16px);
+            opacity: 0;
+            animation: rz 0.7s cubic-bezier(0.2, 1, 0.3, 1) forwards;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .sc-head {
+            padding: 24px 28px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sc-head::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+        }
+
+        .sc.low .sc-head::after {
+            background: linear-gradient(90deg, transparent, rgba(5, 150, 105, 0.8), transparent);
+        }
+
+        .sc.medium .sc-head::after {
+            background: linear-gradient(90deg, transparent, rgba(217, 119, 6, 0.8), transparent);
+        }
+
+        .sc.high .sc-head::after {
+            background: linear-gradient(90deg, transparent, rgba(220, 38, 38, 0.8), transparent);
+        }
+
+        /* SVG SCORE RING */
+        .ring-wrap {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            flex-shrink: 0;
+        }
+
+        .ring-wrap svg {
+            transform: rotate(-90deg);
+        }
+
+        .ring-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.05);
+            stroke-width: 5;
+        }
+
+        .ring-fg {
+            fill: none;
+            stroke-width: 5;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .ring-num {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cormorant Garant', serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .sc-info {
+            flex: 1;
+        }
+
+        .sc-name {
+            font-family: 'Cormorant Garant', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .sc-sub {
+            font-size: 0.8rem;
+            color: var(--mist);
+            margin-top: 2px;
+        }
+
+        .tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .tag {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.7rem;
+            padding: 3px 10px;
+            border-radius: 999px;
+            border: 1px solid;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tag-low {
+            background: rgba(5, 150, 105, 0.1);
+            border-color: rgba(5, 150, 105, 0.3);
+            color: #6ee7b7;
+        }
+
+        .tag-med {
+            background: rgba(217, 119, 6, 0.1);
+            border-color: rgba(217, 119, 6, 0.3);
+            color: #fcd34d;
+        }
+
+        .tag-high {
+            background: rgba(220, 38, 38, 0.1);
+            border-color: rgba(220, 38, 38, 0.3);
+            color: #fca5a5;
+        }
+
+        .tag-neutral {
+            background: rgba(37, 99, 235, 0.08);
+            border-color: rgba(37, 99, 235, 0.2);
+            color: #93c5fd;
+        }
+
+        .sc-body {
+            padding: 20px 28px;
+        }
+
+        .bar-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .bar-label {
+            font-size: 0.78rem;
+            color: var(--fog);
+            width: 100px;
+            flex-shrink: 0;
+        }
+
+        .bar-track {
+            flex: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .bar-num {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.78rem;
+            width: 36px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .reason-box {
+            margin-top: 16px;
+            padding: 14px 16px;
+            background: rgba(37, 99, 235, 0.04);
+            border: 1px solid rgba(37, 99, 235, 0.1);
+            border-radius: 10px;
+            font-size: 0.82rem;
+            color: var(--mist);
+            line-height: 1.55;
+        }
+
+        .raw-box {
+            padding: 16px 28px 20px;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--fog);
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+            border-top: 1px solid var(--border);
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .raw-box::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .raw-box::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 999px;
+        }
+
+        .err {
+            background: rgba(220, 38, 38, 0.07);
+            border: 1px solid rgba(220, 38, 38, 0.2);
+            border-radius: 14px;
+            padding: 20px;
+            color: #fca5a5;
+            font-size: 0.88rem;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 60px;
+            color: var(--fog);
+        }
+
+        @keyframes rz {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="cur-d" id="cd"></div>
+    <div class="cur-r" id="cr"></div>
+    <canvas id="cv"></canvas>
+    <div class="grain"></div>
+
+    <nav>
+        <div class="brand">
+            <div class="brand-ico">⚡</div>Neural<b>Prep</b>
+        </div>
+        <button class="btn-back" onclick="history.back()">← Back to Dashboard</button>
+    </nav>
+
+    <main>
+        <div class="ph">
+            <h1>Cohort <em>Readiness</em> Report</h1>
+            <p>AI-generated performance scores, risk levels, and placement intelligence per student</p>
+        </div>
+        <div id="content">
+            <div class="loading">
+                <div class="loading-ring"></div>
+                <p>Analysing student performance data…</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API = "http://localhost:8000";
+        const eid = localStorage.getItem('event_id');
+        if (!eid) document.getElementById('content').innerHTML = '<div class="err">⚠ No event selected. Go back and select an event.</div>';
+        else load();
+
+        const cd = document.getElementById('cd'), cr = document.getElementById('cr');
+        let mx = 0, my = 0, rx = 0, ry = 0;
+        document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cd.style.left = mx + 'px'; cd.style.top = my + 'px'; });
+        (function t() { rx += (mx - rx) * 0.11; ry += (my - ry) * 0.11; cr.style.left = rx + 'px'; cr.style.top = ry + 'px'; requestAnimationFrame(t); })();
+        const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+        let W, H; function rsz() { W = cv.width = innerWidth; H = cv.height = innerHeight; } rsz(); window.addEventListener('resize', rsz);
+        const pts = []; for (let i = 0; i < 50; i++)pts.push({ x: Math.random() * 1920, y: Math.random() * 1080, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35 });
+        (function draw() { ctx.clearRect(0, 0, W, H); pts.forEach((p, i) => { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1; pts.forEach((q, j) => { if (j <= i) return; const d = Math.hypot(p.x - q.x, p.y - q.y); if (d < 115) { ctx.strokeStyle = `rgba(37,99,235,${(1 - d / 115) * .1})`; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); } }); ctx.globalAlpha = 0.13; ctx.fillStyle = '#6366f1'; ctx.beginPath(); ctx.arc(p.x, p.y, 1, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }); requestAnimationFrame(draw); })();
+
+        function parseJ(t) { try { return JSON.parse(t); } catch (e) { const m = t.match(/\{[\s\S]*\}/); if (m) try { return JSON.parse(m[0]); } catch (e) { } return null; } }
+        function riskClass(r) { return r === 'Low' ? 'low' : r === 'High' ? 'high' : 'medium'; }
+        function scoreColor(s) { return s >= 70 ? '#10b981' : s >= 40 ? '#f59e0b' : '#ef4444'; }
+        function tagClass(r) { return r === 'Low' ? 'tag-low' : r === 'High' ? 'tag-high' : 'tag-med'; }
+
+        function buildRing(score, color) {
+            const r = 34, circ = 2 * Math.PI * r, offset = circ * (1 - score / 100);
+            return `<svg width="80" height="80" viewBox="0 0 80 80">
+    <circle class="ring-bg" cx="40" cy="40" r="${r}"/>
+    <circle class="ring-fg" cx="40" cy="40" r="${r}" stroke="${color}" stroke-dasharray="${circ}" stroke-dashoffset="${circ}" data-offset="${offset}"/>
+  </svg>`;
+        }
+
+        async function load() {
+            try {
+                const res = await fetch(`${API}/readiness/${eid}`), d = await res.json(), c = document.getElementById('content');
+                if (d.message) { c.innerHTML = `<div class="empty">${d.message}</div>`; return; }
+                if (!d.readiness || !d.readiness.length) { c.innerHTML = '<div class="empty">No data yet.</div>'; return; }
+
+                c.innerHTML = d.readiness.map((r, i) => {
+                    const p = parseJ(r.analysis), nm = r.student || 'Student', init = nm[0].toUpperCase();
+                    if (p) {
+                        const sc = parseInt(p.readiness_score) || 50, risk = p.risk_level || 'Medium', mm = p.mismatch_flag || 'No', reason = p.short_reason || '', col = scoreColor(sc), rc = riskClass(risk);
+                        return `<div class="sc ${rc}" style="animation-delay:${i * 0.1}s">
+          <div class="sc-head">
+            <div class="ring-wrap">${buildRing(sc, col)}<div class="ring-num" style="color:${col}">${sc}</div></div>
+            <div class="sc-info">
+              <div class="sc-name">${nm}</div>
+              <div class="sc-sub">Interview Candidate</div>
+              <div class="tags">
+                <span class="tag ${tagClass(risk)}">⚡ ${risk} Risk</span>
+                <span class="tag tag-neutral">🎯 Mismatch: ${mm}</span>
+                <span class="tag tag-neutral">📊 Score: ${sc}/100</span>
+              </div>
+            </div>
+          </div>
+          <div class="sc-body">
+            <div class="bar-row">
+              <div class="bar-label">Readiness</div>
+              <div class="bar-track"><div class="bar-fill" style="width:0%;background:${col}" data-w="${sc}%"></div></div>
+              <div class="bar-num" style="color:${col}">${sc}</div>
+            </div>
+            ${reason ? `<div class="reason-box">💬 ${reason}</div>` : ''}
+          </div>
+        </div>`;
+                    }
+                    return `<div class="sc medium" style="animation-delay:${i * 0.1}s">
+        <div class="sc-head"><div class="ring-wrap">${buildRing(50, '#f59e0b')}<div class="ring-num" style="color:#f59e0b">?</div></div>
+        <div class="sc-info"><div class="sc-name">${nm}</div><div class="sc-sub">Analysis pending</div></div></div>
+        <div class="raw-box">${r.analysis}</div>
+      </div>`;
+                }).join('');
+
+                // animate rings and bars after render
+                requestAnimationFrame(() => {
+                    document.querySelectorAll('.ring-fg').forEach(el => {
+                        const offset = parseFloat(el.dataset.offset);
+                        setTimeout(() => el.style.strokeDashoffset = offset, 100);
+                    });
+                    document.querySelectorAll('.bar-fill').forEach(el => {
+                        const w = el.dataset.w;
+                        setTimeout(() => el.style.width = w, 200);
+                    });
+                });
+            } catch (e) { document.getElementById('content').innerHTML = `<div class="err">⚠ ${e.message}<br><small>Is the server running?</small></div>`; }
+        }
+    </script>
+</body>
+
+</html>
